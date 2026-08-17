@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Palacio de Buckingham - Autoguía Oficial Londres</title>
+  
+  <!-- Configuración PWA & Móvil -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b132b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Buckingham Guía">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+
+  <!-- Fuentes Tipográficas Reales (Cinzel & Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Iconos FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Estilos de la Aplicación -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Barra de Estado Offline & Conectividad -->
+  <div class="offline-status-bar" id="offline-bar">
+    <i class="fa-solid fa-circle-check"></i>
+    <span data-i18n="offlineReady">Guía 100% Offline lista • No consume datos en Londres</span>
+  </div>
+
+  <!-- Header Superior Real -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="brand-crown-icon">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div class="brand-titles">
+          <h1 data-i18n="appTitle">BUCKINGHAM</h1>
+          <p data-i18n="appSubtitle">Autoguía Oficial • State Rooms</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- Selector Dual de Idioma Claro (ES / EN) -->
+        <div class="lang-switch-group">
+          <button class="lang-switch-btn active" id="btn-lang-es" onclick="window.app.setLanguage('es')">
+            <span>🇪🇸</span> <span>ES</span>
+          </button>
+          <button class="lang-switch-btn" id="btn-lang-en" onclick="window.app.setLanguage('en')">
+            <span>🇬🇧</span> <span>EN</span>
+          </button>
+        </div>
+
+        <button class="btn-header-action" id="btn-install-guide" title="Instalar en iPhone o Android" aria-label="Instalar aplicación">
+          <i class="fa-solid fa-download"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal de Vistas -->
+  <main class="main-container">
+
+    <!-- ==================== VISTA 1: ITINERARIO / LISTA ==================== -->
+    <section id="view-itinerary" class="view-section active">
+      <!-- Tarjeta Resumen del Tour -->
+      <div class="tour-hero-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <span style="font-size: 0.72rem; color: var(--gold-light); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+              <i class="fa-solid fa-sparkles"></i> <span data-i18n="tourHeroTag">Recorrido Oficial</span>
+            </span>
+            <h2 style="font-family: var(--font-serif); font-size: 1.25rem; color: #fff; margin-top: 2px;" data-i18n="tourHeroTitle">
+              Salones de Estado Reales
+            </h2>
+          </div>
+          <span class="stop-tag" style="background: rgba(212,175,55,0.2); color: var(--gold-light); border: 1px solid var(--border-gold);">
+            London
+          </span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;" data-i18n="tourHeroDesc">
+          Descubre los secretos, cuadros y anécdotas de la monarquía británica en 13 paradas imprescindibles.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-value" id="stats-total">13</div>
+            <div class="stat-label" data-i18n="statStops">Paradas</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">~60 min</div>
+            <div class="stat-label" data-i18n="statDuration">Duración</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stats-completed">0</div>
+            <div class="stat-label" data-i18n="statCompleted">Escuchadas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor de las Tarjetas de Paradas -->
+      <div class="stops-list" id="stops-list-container">
+        <!-- Renderizado dinámico desde data.js -->
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: TECLADO NUMÉRICO (KEYPAD) ==================== -->
+    <section id="view-keypad" class="view-section">
+      <div class="keypad-wrapper">
+        <div class="keypad-screen">
+          <div class="keypad-prompt" data-i18n="keypadPrompt">Número de Sala / Parada</div>
+          <div class="keypad-display-number" id="keypad-number-display">---</div>
+          <div class="keypad-room-preview" id="keypad-preview-title" data-i18n="keypadPlaceholder">Introduce un número (ej. 1 al 13 o 101 al 113)</div>
+        </div>
+
+        <div class="keypad-grid">
+          <button class="keypad-btn" data-num="1">1</button>
+          <button class="keypad-btn" data-num="2">2</button>
+          <button class="keypad-btn" data-num="3">3</button>
+
+          <button class="keypad-btn" data-num="4">4</button>
+          <button class="keypad-btn" data-num="5">5</button>
+          <button class="keypad-btn" data-num="6">6</button>
+
+          <button class="keypad-btn" data-num="7">7</button>
+          <button class="keypad-btn" data-num="8">8</button>
+          <button class="keypad-btn" data-num="9">9</button>
+
+          <button class="keypad-btn action-clear" id="keypad-btn-clear" title="Borrar">
+            <i class="fa-solid fa-delete-left"></i>
+          </button>
+          <button class="keypad-btn" data-num="0">0</button>
+          <button class="keypad-btn action-enter" id="keypad-btn-enter" title="Reproducir Parada">
+            <i class="fa-solid fa-play"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: PLANO INTERACTIVO ==================== -->
+    <section id="view-map" class="view-section">
+      <div id="palace-map-container">
+        <!-- Renderizado dinámico por map.js -->
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 4: MODO PAREJA & RECUERDOS ==================== -->
+    <section id="view-couple" class="view-section">
+      <div class="couple-card">
+        <h3><i class="fa-solid fa-heart" style="color: #e74c3c;"></i> <span data-i18n="coupleSyncTitle">Modo Pareja: Sincronizar Sala</span></h3>
+        <p data-i18n="coupleSyncDesc">¿Tu mujer y tú estáis visitando el palacio juntos con auriculares? Pulsa este botón para compartirle la parada exacta que estás escuchando.</p>
+        <button class="btn-couple-share" id="btn-share-current-stop">
+          <i class="fa-solid fa-share-nodes"></i> <span data-i18n="coupleShareBtn">Compartir Sala Actual</span>
+        </button>
+      </div>
+
+      <div class="couple-card">
+        <h3><i class="fa-solid fa-list-check" style="color: var(--gold-light);"></i> <span data-i18n="coupleChecklistTitle">Checklist de Salas Visitadas</span></h3>
+        <p data-i18n="coupleChecklistDesc">Marca las estancias que ya habéis recorrido para no dejaros ningún rincón histórico:</p>
+        <div id="couple-checklist-container" style="max-height: 220px; overflow-y: auto;">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+
+      <div class="couple-card">
+        <h3><i class="fa-solid fa-pen-fancy" style="color: #38bdf8;"></i> <span data-i18n="coupleNotesTitle">Notas & Recuerdos de la Visita</span></h3>
+        <p data-i18n="coupleNotesDesc">Escribe aquí impresiones, cuadros favoritos o detalles que queráis recordar de vuestro viaje a Londres:</p>
+        <textarea id="couple-travel-notes" class="notes-textarea" data-i18n-ph="coupleNotesPlaceholder" placeholder="Ej: Nos encantó la puerta secreta del Salón Blanco y el cuadro de Rembrandt..."></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MINI-REPRODUCTOR FLOTANTE INFERIOR ==================== -->
+  <aside class="mini-player-bar" id="mini-player" aria-label="Reproductor de audio">
+    <div class="mini-player-icon">
+      <i class="fa-solid fa-headphones"></i>
+    </div>
+    <div class="mini-player-info">
+      <div class="mini-player-title" id="mini-player-title">1. Fachada Este y Balcón Real</div>
+      <div class="mini-progress-track">
+        <div class="mini-progress-fill" id="mini-progress-fill"></div>
+      </div>
+      <div class="mini-player-time" id="mini-player-time">
+        <span>#101</span>
+        <span>4:15 min</span>
+      </div>
+    </div>
+    <div class="mini-player-controls">
+      <button class="btn-mini-control play-btn" id="btn-mini-play" aria-label="Reproducir o pausar">
+        <i class="fa-solid fa-play"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN INFERIOR ==================== -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="nav-tabs-container">
+      <button class="nav-tab-btn active" data-view="itinerary">
+        <i class="fa-solid fa-list-ol"></i>
+        <span data-i18n="navItinerary">Itinerario</span>
+      </button>
+      <button class="nav-tab-btn" data-view="keypad">
+        <i class="fa-solid fa-calculator"></i>
+        <span data-i18n="navKeypad">Teclado</span>
+      </button>
+      <button class="nav-tab-btn" data-view="map">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span data-i18n="navMap">Plano</span>
+      </button>
+      <button class="nav-tab-btn" data-view="couple">
+        <i class="fa-solid fa-user-group"></i>
+        <span data-i18n="navCouple">Pareja</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL DE DETALLE Y REPRODUCTOR COMPLETO ==================== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="detail-modal">
+      <div class="modal-drag-handle"></div>
+      
+      <div class="modal-top-bar">
+        <span class="modal-stop-badge" id="modal-stop-badge">PARADA 1 • #101</span>
+        <button class="btn-close-modal" id="btn-close-detail" aria-label="Cerrar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <h3 class="modal-room-title" id="modal-room-title">Fachada Este y Balcón Real</h3>
+      <p class="modal-room-subtitle" id="modal-room-subtitle">The East Front & The Royal Balcony</p>
+
+      <!-- Caja del Reproductor de Audio -->
+      <div class="modal-player-box">
+        <div class="player-scrubber" id="modal-scrubber">
+          <div class="player-scrubber-fill" id="modal-scrubber-fill"></div>
+        </div>
+        
+        <div class="player-time-labels">
+          <span id="modal-time-current">0:00</span>
+          <span id="modal-time-total">4:15</span>
+        </div>
+
+        <div class="player-main-controls">
+          <button class="btn-player-seek" id="btn-modal-rewind" title="Retroceder 15 segundos" aria-label="Retroceder 15 segundos">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          
+          <button class="btn-player-play-large" id="btn-modal-play" aria-label="Reproducir o pausar narración">
+            <i class="fa-solid fa-play"></i>
+          </button>
+          
+          <button class="btn-player-seek" id="btn-modal-forward" title="Avanzar 15 segundos" aria-label="Avanzar 15 segundos">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+
+        <div class="player-aux-controls">
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="speed-selector-btn" id="btn-speed-toggle" title="Velocidad de voz">0.95x</button>
+            <span style="font-size: 0.72rem; color: var(--text-muted);" data-i18n="voiceNarrator">Voz Narrador</span>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-header-action" id="btn-font-decrease" title="Texto más pequeño" style="width:30px; height:30px; font-size:0.75rem;">A-</button>
+            <button class="btn-header-action" id="btn-font-increase" title="Texto más grande" style="width:30px; height:30px; font-size:0.75rem;">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestañas de Contenido del Modal -->
+      <div class="modal-content-tabs">
+        <button class="modal-tab-btn active" data-tab="narrative">
+          <i class="fa-solid fa-microphone-lines"></i> <span data-i18n="tabNarrative">Narración</span>
+        </button>
+        <button class="modal-tab-btn" data-tab="highlights">
+          <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="tabHighlights">¿En qué fijarte?</span>
+        </button>
+        <button class="modal-tab-btn" data-tab="curiosities">
+          <i class="fa-solid fa-crown"></i> <span data-i18n="tabCuriosities">Secretos Reales</span>
+        </button>
+      </div>
+
+      <!-- Panel 1: Narración Completa -->
+      <div class="modal-tab-pane active" id="tab-pane-narrative">
+        <!-- Texto inyectado por app.js -->
+      </div>
+
+      <!-- Panel 2: En qué fijarte -->
+      <div class="modal-tab-pane" id="tab-pane-highlights">
+        <!-- Lista de puntos inyectada por app.js -->
+      </div>
+
+      <!-- Panel 3: Secretos y Curiosidades -->
+      <div class="modal-tab-pane" id="tab-pane-curiosities">
+        <!-- Curiosidades inyectadas por app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE AJUSTES DE VOZ ==================== -->
+  <div class="modal-overlay" id="voice-modal">
+    <div class="install-guide-modal">
+      <div style="text-align: right;">
+        <button class="btn-close-modal" id="btn-close-voice" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <h2><i class="fa-solid fa-sliders" style="color: var(--gold-light);"></i> <span data-i18n="voiceSettings">Ajustes de Voz</span></h2>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); text-align: center; margin-bottom: 14px;" data-i18n="voiceDesc">
+        Selecciona y prueba la voz que mejor suene en tu dispositivo:
+      </p>
+      <div id="available-voices-list" style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+        <!-- Lista de voces -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE GUÍA DE INSTALACIÓN PWA ==================== -->
+  <div class="modal-overlay" id="install-modal">
+    <div class="install-guide-modal">
+      <div style="text-align: right;">
+        <button class="btn-close-modal" id="btn-close-install" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <h2><i class="fa-solid fa-mobile-screen-button" style="color: var(--gold-light);"></i> Cómo Instalar Gratis en vuestros Móviles</h2>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); text-align: center; margin-bottom: 14px;">
+        Esta app es 100% gratuita y funciona offline sin pagar suscripciones ni tiendas:
+      </p>
+
+      <div class="install-platform-box">
+        <h4><i class="fa-brands fa-apple"></i> En iPhone / iPad (Safari)</h4>
+        <ol>
+          <li>Abre esta web en <strong>Safari</strong>.</li>
+          <li>Toca el botón <strong>Compartir</strong> (icono de cuadrado con flecha hacia arriba <i class="fa-solid fa-arrow-up-from-bracket"></i> en la barra inferior).</li>
+          <li>Baja y selecciona <strong>"Añadir a la pantalla de inicio"</strong>.</li>
+          <li>¡Listo! Se abrirá como una app con icono de la corona y funcionará sin internet.</li>
+        </ol>
+      </div>
+
+      <div class="install-platform-box">
+        <h4><i class="fa-brands fa-android"></i> En Android (Chrome)</h4>
+        <ol>
+          <li>Abre esta web en <strong>Chrome</strong>.</li>
+          <li>Toca el menú de <strong>3 puntos verticales</strong> arriba a la derecha.</li>
+          <li>Pulsa en <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla principal"</strong>.</li>
+          <li>¡Listo! Tendrás la app en tu menú de aplicaciones.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts en orden de dependencia -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

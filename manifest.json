@@ -1,0 +1,20 @@
+{
+  "name": "Palacio de Buckingham - Autoguía Oficial",
+  "short_name": "Buckingham Guía",
+  "description": "Autoguía interactiva y completa en español para la visita al Palacio de Buckingham y State Rooms de Londres.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b132b",
+  "theme_color": "#0b132b",
+  "orientation": "portrait",
+  "lang": "es",
+  "categories": ["travel", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
